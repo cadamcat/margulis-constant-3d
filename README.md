@@ -1,6 +1,6 @@
 # The Margulis constant for orientable hyperbolic 3-manifolds
 
-This archive accompanies Yao Xu's paper. It contains the paper, its author's programs and data, and an independent interval checker.
+This archive accompanies the paper of the same title by Yao Xu. It contains the paper, its author's programs and data, and an independent interval checker.
 
 Developed with AI assistance; every computational step is checked in outward-rounded interval, ball or exact arithmetic and can be replayed from this archive.
 

@@ -1,6 +1,6 @@
 # Independent interval check
 
-This checker provides an independent interval exclusion for the normalized minimal triples in the paper's computation section. Its source is separate from the author's interval verifier. It checks the interval enclosures and every proposed tree split; proposed cuts and words only guide the search. A discarded face slab is checked separately, and a box that cannot be closed is retained as a gap.
+This checker provides an independent interval exclusion for the normalized minimal triples in the paper's computation section. Its source is separate from the author's interval verifier. It checks the interval enclosures and every proposed tree split; proposed cuts and words only guide the search. When a proposed cut shrinks a box, the slab that the cut removes is checked separately as a box of its own, and a box that cannot be closed is retained as a gap.
 
 The lower-check evidence uses the author's frontier files in `../code/` as starting boxes. They are hints only: each exclusion must be verified by the independent interval checker. The short upper-tree replay below uses the included A1 tree input.
 
@@ -18,11 +18,11 @@ python3 envelope.py ./boxcheck
 
 The build takes a few seconds. The envelope check prints one success line for each of the eight regions and takes a few seconds. The A1 replay takes about one second on a recent processor; it reports the tree depth, interval checks, and zero gaps. The output frontier is written to `A1.replayed`.
 
-Build the included reviewer control and run the failing-control checks:
+Build the included reference checker, a second box checker written separately in long-double interval arithmetic, and run the failing-control checks:
 
 ```sh
-c++ -std=c++17 -O3 -fno-fast-math -ffp-contract=off -o review-checker review_checker.cpp
-python3 controls.py ./boxcheck ./review-checker
+c++ -std=c++17 -O3 -fno-fast-math -ffp-contract=off -o reference-checker reference_checker.cpp
+python3 controls.py ./boxcheck ./reference-checker
 ```
 
 The control script prints successful reference-control checks and reports each deliberately damaged input as rejected. It takes several seconds. The final control log is archived at `out/final-controls.log`.
