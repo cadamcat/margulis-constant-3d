@@ -1,0 +1,13 @@
+control-weeks weeks-box-survives 1 (none)
+control-d0 excluded-box-by-D0 1; perturbed-D0-keeps-box 1 (other-row=none)
+raised-threshold failing control rejected. The same D0 closure becomes an unresolved leaf at 0.775.
+  rc 0 checkpoint SKIP 0 seconds=0.000109417 max_depth=0 max_split_depth=0 evaluations=1 gap_D0=1 gaps=1 hint_boxes=1 stderr 
+removed-word failing control rejected. The sole W row has no defined word.
+  rc 1 checkpoint  stderr REJECT unknown row or missing word
+shifted-envelope failing control rejected. The proposed root omits its low-x0 slab.
+  rc 1 checkpoint  stderr envelope coordinate 0 fails: [0.001,0.38750000038750004] versus [0,0.38750000000001]
+REJECT root does not enclose independent envelope
+dropped-endgame-box failing control rejected. The gate rejects a seven-box manifest.
+  rc 1 checkpoint  stderr REJECT endgame manifest must contain eight boxes
+dropped-endgame-box-with-duplicate failing control rejected. Even with eight records, the geometric coverage gate rejects the omitted box.
+  rc 0 checkpoint SKIP 0 seconds=2.7375e-05 max_depth=0 max_split_depth=0 gap_unhandled_leaf=1 gaps=1 hint_boxes=1 stderr 

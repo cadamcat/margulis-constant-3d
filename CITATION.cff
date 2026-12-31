@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this archive, please cite it and the accompanying paper."
+authors:
+  - family-names: Xu
+    given-names: Yao
+    orcid: https://orcid.org/0009-0002-9474-642X
+title: "The Margulis constant for orientable hyperbolic 3-manifolds"
+version: 1.0.0
+doi: 10.5281/zenodo.25825506
+url: https://github.com/cadamcat/margulis-constant-3d

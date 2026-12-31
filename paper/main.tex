@@ -1,0 +1,545 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{url}
+\usepackage{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{pdftitle={The Margulis constant for orientable hyperbolic 3-manifolds},pdfauthor={Yao Xu},colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!50!black}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\arcosh}{arcosh}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Fix}{Fix}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\axis}{axis}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Isom}{Isom}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\PSL}{PSL}
+\DeclareMathOperator{\SU}{SU}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\MW}{M_{\mathrm W}}
+\newcommand{\GW}{\Gamma_{\mathrm W}}
+\newcommand{\disp}[2]{\lvert #1\rvert_{#2}}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+
+\title[The Margulis constant for orientable hyperbolic $3$-manifolds]{The Margulis constant for orientable hyperbolic $3$-manifolds}
+\author{Yao Xu}
+\address{ORCID: \url{https://orcid.org/0009-0002-9474-642X}}
+\subjclass[2020]{Primary 57K32; Secondary 30F40, 65G30}
+\keywords{Margulis constant, Margulis number, Weeks manifold, hyperbolic 3-manifold, Kleinian group, computer-assisted proof, interval arithmetic}
+
+\begin{document}
+
+\begin{abstract}
+We prove that the Margulis constant for orientable hyperbolic $3$-manifolds is the optimal Margulis number of the Weeks manifold, $\mu_3=0.77442660700998\ldots$, as conjectured by Futer, Gabai and Yarmola and by Goerner, Haraway, Hoffman and Trnkov\'a.
+We also show that the Weeks manifold is the only orientable hyperbolic $3$-manifold of finite volume whose optimal Margulis number is below $0.775$, and we give $\cosh\mu_3$ in closed form.
+The proof studies a pair of non-commuting isometries and a base point at which the infimum is attained; minimality then forces every other short word of the group to move the base point far.
+These inequalities confine the pair to a compact set of dimension at most seven, and a computation in interval arithmetic excludes all of this set except a small neighbourhood of the pair realized by the Weeks manifold.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Results}
+For an isometry $w$ of hyperbolic space $\HH^3$ and a point $q\in\HH^3$ write $\disp{w}{q}=d(q,wq)$.
+Let $\Gamma$ be a torsion-free, discrete, non-abelian subgroup of $\PSL_2(\CC)=\Isom^+(\HH^3)$. Its \emph{optimal Margulis number} is
+\begin{equation}\label{eq:mu}
+  \mu(\Gamma)=\sup\bigl\{\varepsilon>0:\ \text{for all }f,g\in\Gamma,\ q\in\HH^3,\ \max(\disp fq,\disp gq)<\varepsilon\ \text{implies}\ fg=gf\bigr\}.
+\end{equation}
+For the orientable hyperbolic $3$-manifold $M=\HH^3/\Gamma$ we write $\mu(M)=\mu(\Gamma)$; it is the largest $\varepsilon$ such that the $\varepsilon$-thin part of $M$ is a disjoint union of tubes and cusps.
+The \emph{Margulis constant} $\mu_3$ is the infimum of $\mu(M)$ over all orientable hyperbolic $3$-manifolds $M$ of finite volume.
+The \emph{Weeks manifold} $\MW$ is the closed manifold \code{m003(-3,1)} of the SnapPy census.
+
+\begin{theorem}\label{thm:main}
+Every torsion-free, discrete, non-abelian subgroup $\Gamma$ of $\PSL_2(\CC)$ satisfies $\mu(\Gamma)\ge\mu(\MW)$. Hence, for orientable hyperbolic $3$-manifolds,
+\[
+  \mu_3=\mu(\MW)=0.774426607009984196552508093743\ldots.
+\]
+If $\rho=1.3247\ldots$ denotes the real root of $\rho^3=\rho+1$, then
+\begin{equation}\label{eq:closed}
+  \cosh\mu_3=\frac14\left(\frac1\rho+\bigl(1+\rho^{-3/2}\bigr)\sqrt{\frac{5}{2-\rho}}\,\right).
+\end{equation}
+\end{theorem}
+
+\begin{theorem}\label{thm:unique}
+Let $M$ be an orientable hyperbolic $3$-manifold of finite volume with $\mu(M)<0.775$. Then $M$ is isometric to $\MW$.
+\end{theorem}
+
+The first theorem does not assume finite volume, although the bound is far from sharp in infinite volume, where $\mu(M)\ge\log 3$ is known \cite[Theorem~1.5(3)]{FPS22}.
+Both theorems are proved with the help of a computer; Section~\ref{sec:comp} states exactly what is computed, and Section~\ref{sec:repro} describes the archived programs.
+
+\begin{remark}[Orientability]\label{rem:orient}
+The word ``orientable'' cannot be omitted.
+The Gieseking manifold is obtained from one regular ideal tetrahedron $T$ by two orientation-reversing face pairings $A$ and $B$, which generate its non-abelian fundamental group.
+Each of them maps $T$ to a neighbour of $T$ across a face, so it moves the barycentre of $T$ by twice the inradius of $T$. The inradius is $\operatorname{artanh}(1/3)=\frac12\log 2$, so the displacement is $\log 2=0.6931\ldots<\mu_3$.
+The parabolic elements $A^2$ and $B^2$ have different fixed points, so $\langle A,B\rangle$ is not even elementary.
+Thus the lower bound $0.7744\ldots$ fails for non-orientable manifolds, whether one asks in \eqref{eq:mu} that $f$ and $g$ commute or only that they generate an elementary group.
+\end{remark}
+
+\subsection{Earlier work}
+That $\mu_3$ is positive is a consequence of the Kazhdan--Margulis theorem \cite{KM68}.
+The best lower bound known so far for all $M$ is due to Meyerhoff \cite[Section~9]{Mey87}:
+\begin{equation}\label{eq:mey}
+  \mu(M)\ge 0.104 ;
+\end{equation}
+it is stated in this form, for every non-singular hyperbolic $3$-manifold, in \cite[Theorem~1.5(1)]{FPS22}.
+Better bounds hold for restricted classes: Culler and Shalen \cite{CS12} proved $\mu(M)\ge 0.292$ when $H_1(M;\QQ)\neq0$, and Shalen \cite{Sha11} proved $\mu(M)\ge0.29$ for all but finitely many orientable $M$.
+
+The value of $\mu_3$ is Problem~3.23 of the problem list \cite{K3}, which asks for it in the class of complete, orientable hyperbolic $3$-manifolds of finite volume and also asks whether $\MW$ is the only manifold realizing it.
+Futer, Gabai and Yarmola \cite{Fut23} conjectured that $\mu_3$ is realized uniquely by $\MW$.
+In the same report they announced the corresponding theorem for the \emph{symmetric} Margulis number, where $f$ and $g$ in \eqref{eq:mu} are required to be conjugate in $\Isom^+(\HH^3)$, and they described a plan for the general case: restrict the pairs $(f,g)$ with displacement at most $0.775$ to a compact domain, and analyse this domain by a rigorous computer search. The code of their searches is public \cite{Yar}, and the abstract \cite{Yar23} mentions preliminary computations suggesting $\mu_3>0.5$.
+Goerner, Haraway, Hoffman and Trnkov\'a \cite{GHHT} gave a verified algorithm for $\mu(M)$, computed $\mu(\MW)=0.77442660700998\ldots$, and showed that $\MW$ has the smallest optimal Margulis number among the orientable cusped census manifolds with at most $11$ ideal tetrahedra and the closed manifolds of the SnapPy census, with \code{m007(3,1)} left out. This gives $\mu_3\le\mu(\MW)$ \cite[Corollary~1.3]{GHHT}, a bound which, as they report, was found independently by Futer, Gabai and Yarmola; the equality is \cite[Conjecture~1.4]{GHHT}. An earlier numerical value for \code{m027(-4,1)} below $\mu(\MW)$, reported in \cite{Sha11}, is corrected in \cite[Remark~1.5]{GHHT}.
+
+Searches of a compact parameter space of two-generator groups in rigorous arithmetic go back to the work of Gabai, Meyerhoff and N.~Thurston \cite{GMT03} on homotopy hyperbolic $3$-manifolds.
+They were used by Gabai, Meyerhoff and Milley \cite{GMM09} and Milley \cite{Mil09} to show that $\MW$ is the closed orientable hyperbolic $3$-manifold of least volume, a result we use in the proof of Theorem~\ref{thm:unique}.
+The present proof follows this general scheme, and the idea of applying it to $\mu_3$ with cutoff $0.775$ is due to Futer, Gabai and Yarmola.
+What is different here is the set of conditions imposed on a box of parameters, which we now describe. We do not use the result announced for the symmetric case.
+
+\subsection{Outline}
+Instead of asking which pairs with small displacement generate a discrete group, we study a triple $(f,g,p)$ at which the infimum of $\max(\disp fp,\disp gp)$ over all groups is attained, and among these one for which $\min(\disp fp,\disp gp)$ is least.
+Let $m$ be the value of the maximum.
+Minimality says that in the group $\langle f,g\rangle$ no non-commuting pair does better anywhere in $\HH^3$, and this has strong consequences at the point $p$ itself (Section~\ref{sec:minimal}).
+For instance, if $\disp fp=\disp gp=m$, then \emph{every} non-trivial element of the group moves $p$ by at least $m$, and $p$ lies on the common perpendicular of the axes of $f$ and $g$.
+So $(f,g,p)$ is described by at most seven real parameters in a compact set (Section~\ref{sec:coord}), and each word $w$ in $f$ and $g$ gives an inequality $\disp wp\ge\disp fp$ between explicit functions of the parameters.
+On a small box these inequalities are nearly linear. If a non-negative combination of them is negative on the whole box, the box contains no minimal triple.
+A search finds such combinations, and a separate program verifies them in interval arithmetic. What remains is a set of eight boxes of size about $10^{-5}$ (Section~\ref{sec:comp}).
+
+The same inequalities hold for a triple that is optimal \emph{within} the Weeks group, so such a triple also has its parameters in the eight boxes.
+On these boxes two words are so short that they must be trivial, and the two resulting equations have only one solution there.
+Hence the global minimizer and the optimal triple of the Weeks group agree, and $\mu_3=\mu(\MW)$ (Section~\ref{sec:end}).
+It is not necessary to decide which group the solution generates; this is needed only for Theorem~\ref{thm:unique}, which is proved in Section~\ref{sec:unique}.
+
+\section{Minimal triples}\label{sec:minimal}
+
+Let $\cK$ be the set of torsion-free, discrete, non-abelian subgroups of $\PSL_2(\CC)$. For $\Gamma\in\cK$ the set of $\varepsilon$ in \eqref{eq:mu} is an interval, and therefore
+\begin{equation}\label{eq:inf}
+  \mu(\Gamma)=\inf\bigl\{\max(\disp fq,\disp gq):\ q\in\HH^3,\ f,g\in\Gamma,\ fg\ne gf\bigr\}.
+\end{equation}
+We use the following standard facts about $\Gamma\in\cK$. Here $\Fix(w)$ is the set of fixed points of $w$ on the sphere at infinity.
+\begin{enumerate}[label=\textup{(F\arabic*)}]
+\item\label{F1} Every $w\ne1$ in $\Gamma$ is loxodromic or parabolic. Its centralizer is abelian and consists of $1$ and the elements of $\Gamma$ with the same fixed point set as $w$.
+\item\label{F2} If $h\in\Gamma$ maps $\Fix(w)$ to itself, then $h$ commutes with $w$. For if $w$ is loxodromic and $h$ exchanges the two ends of its axis, then $h$ has a fixed point on the axis, which is impossible. If $w$ is parabolic, then $h$ fixes $\Fix(w)$, and a loxodromic and a parabolic element with a common fixed point do not lie in a common discrete group.
+\item\label{F3} $\Gamma$ is not elementary, because torsion-free discrete elementary subgroups of $\PSL_2(\CC)$ are abelian.
+\end{enumerate}
+We also use two theorems of J\o rgensen \cite{Jor76,JK82}. If $\langle h,k\rangle$ is discrete and non-elementary, then
+\begin{equation}\label{eq:jorg}
+  \lvert\tr^2h-4\rvert+\lvert\tr[h,k]-2\rvert\ge1 .
+\end{equation}
+If $f_n\to f$ and $g_n\to g$ and all groups $\langle f_n,g_n\rangle$ are discrete and non-elementary, then $\langle f,g\rangle$ is discrete and non-elementary.
+
+Let $\cF$ be either $\cK$, or $\{\Gamma\}$ for a group $\Gamma\in\cK$ of finite covolume. Put $m=m(\cF)=\inf_{\Gamma\in\cF}\mu(\Gamma)$.
+
+\begin{definition}
+A triple $(f,g,p)$ with $p\in\HH^3$ and $f,g$ non-commuting elements of a group in $\cF$ is \emph{minimal for $\cF$} if $\max(\disp fp,\disp gp)=m$ and if $s=\min(\disp fp,\disp gp)$ is least among all such triples with maximum $m$.
+\end{definition}
+
+\begin{lemma}\label{lem:exist}
+Minimal triples exist for $\cF=\cK$ and for $\cF=\{\Gamma\}$ with $\Gamma$ of finite covolume.
+\end{lemma}
+
+\begin{proof}
+Let $\cF=\cK$. Choose non-commuting pairs $(f_n,g_n)$ in groups of $\cK$ and points at which their maximal displacement tends to $m$. After conjugation all these points are one point $p$. The pairs then lie in a compact set, and we pass to a limit $(f,g)$ with $\max(\disp fp,\disp gp)=m$.
+The groups $\langle f_n,g_n\rangle$ lie in $\cK$, so they are non-elementary by \ref{F3}, and by J\o rgensen's theorem $\langle f,g\rangle$ is discrete and non-elementary.
+
+It is also torsion-free. Suppose that a word $w(f,g)$ has finite order $k>1$, and let $h_n=w(f_n,g_n)^k$, so that $h_n\to1$.
+If $h_n\neq1$ for infinitely many $n$, then for large $n$ among these \eqref{eq:jorg} fails for the pairs $(h_n,f_n)$ and $(h_n,g_n)$. So these pairs generate elementary groups, which are abelian, and $f_n$, $g_n$ lie in the centralizer of $h_n$, which is abelian. This is a contradiction.
+So $w(f_n,g_n)^k=1$ for large $n$, hence $w(f_n,g_n)=1$ as the groups are torsion-free, and in the limit $w(f,g)=1$, a contradiction.
+
+So $\langle f,g\rangle\in\cK$ and the infimum $m$ is attained. The same argument, applied to triples with maximum exactly $m$ whose minimum tends to the infimum of $s$, shows that a minimal triple exists.
+
+Let $\cF=\{\Gamma\}$. In a cusp of $\HH^3/\Gamma$, the elements that move a point far out in the cusp by at most $m+1$ all lie in the stabilizer of one horoball, which is abelian. So for both infima the points can be taken in a compact subset of $\HH^3$, and only finitely many elements of $\Gamma$ move a point of this set by at most $m+1$. For a pair of these elements and points in a compact set both infima are attained.
+\end{proof}
+
+Fix a minimal triple with the notation chosen so that $\disp gp=s\le\disp fp=m$. If $\cF=\cK$, replace $\Gamma$ by $\langle f,g\rangle$. By definition, for all non-commuting $u,v\in\Gamma$ and all $q\in\HH^3$:
+\begin{equation}\label{eq:star}
+  \max(\disp uq,\disp vq)\ge m,\quad\text{and if equality holds, then}\quad \min(\disp uq,\disp vq)\ge s.
+\end{equation}
+Everything below uses only \eqref{eq:star}.
+
+If $h$ is loxodromic with translation length $l$ and rotation angle $\theta$, and $q$ has distance $r$ from $\axis(h)$, then
+\begin{equation}\label{eq:disp}
+  \sinh^2\tfrac{\disp hq}2=\cosh^2 r\,\sinh^2\tfrac l2+\sinh^2 r\,\sin^2\tfrac\theta2 ,
+\end{equation}
+which is strictly increasing in $r$. So $\{\disp h{}\le t\}$ is a closed round tube about $\axis(h)$ for $t>l$ and is $\axis(h)$ for $t=l$. If $h$ is parabolic it is a closed horoball for $t>0$. In what follows, the perpendicular from a point to the axis of a parabolic element means the geodesic through the point that ends at the fixed point.
+
+\subsection*{Case A: \texorpdfstring{$s=m$}{s=m}}
+
+\begin{lemma}\label{lem:A}
+Let $s=m$.
+\begin{enumerate}[label=\textup{(A\arabic*)}]
+\item\label{A1} Every $w\neq1$ in $\Gamma$ satisfies $\disp wp\ge m$.
+\item\label{A2} There is a geodesic $L$ through $p$ that is perpendicular to $\axis(f)$ and to $\axis(g)$ (or ends at the fixed point, for a parabolic element), and $p$ lies between the two axes on $L$, possibly on one or both of them.
+\item\label{A3} If $w\in\Gamma$ does not commute with $f$, then $\disp wq\ge m$ for every $q\in L$ on the segment from $p$ to its reflection in $\axis(f)$ when $f$ is loxodromic, or on the ray from $p$ toward the fixed point of $f$ at infinity when $f$ is parabolic. The same holds with $g$ in place of $f$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\ref{A1} By \ref{F1}, $w$ does not commute with both $f$ and $g$; say it does not commute with $f$. If $\disp wp<m$, then $\max(\disp wp,\disp fp)=m$ and $\min(\disp wp,\disp fp)<m=s$, against \eqref{eq:star}.
+
+\ref{A2} Let $T_h=\{\disp h{}\le m\}$ and $U_h=\{\disp h{}<m\}$. Both are convex, and $T_f\cap U_g=\emptyset=U_f\cap T_g$ by \eqref{eq:star}.
+Suppose first that $U_g\neq\emptyset$. Then $p$ is a boundary point of $U_g$, the boundary is smooth there, and a plane $H$ separates the open convex set $U_g$ from the convex set $T_f$. Since $p$ lies in $T_f$ and in the closure of $U_g$, we have $p\in H$, and $H$ is the tangent plane of $\partial T_g$ at $p$. Its normal $L$ at $p$ is the perpendicular from $p$ to $\axis(g)$.
+If also $U_f\ne\emptyset$, then $H$ is a tangent plane of $\partial T_f$ at $p$ as well, so $L$ is also the perpendicular from $p$ to $\axis(f)$; the tubes lie on different sides of $H$, so $p$ lies between the axes.
+If $U_f=\emptyset$, then $T_f=\axis(f)$ passes through $p$ and stays in one closed half-space of $H$, so it lies in $H$ and is perpendicular to $L$.
+The case $U_g=\emptyset\ne U_f$ is symmetric. If $U_f=U_g=\emptyset$, both axes pass through $p$; they are different by \ref{F1}, and $L$ is their common perpendicular at $p$.
+
+\ref{A3} If $f$ is loxodromic, then $\disp fq<m$ in the interior of the stated segment by \eqref{eq:disp}, so \eqref{eq:star} gives $\disp wq\ge m$. The endpoint cases follow by continuity, or by \ref{A1} if the segment is a point. If $f$ is parabolic, conjugate so that its fixed point is at infinity and $f(z,t)=(z+\tau,t)$, with $\tau\ne0$. Then $2\sinh(\disp f{(z,t)}/2)=|\tau|/t$. The height increases along the ray toward infinity, so $\disp fq<\disp fp=m$ for every $q\ne p$ on the ray. Equation \eqref{eq:star} gives $\disp wq\ge m$ there, and continuity gives the inequality at $p$.
+\end{proof}
+
+\subsection*{Case B: \texorpdfstring{$s<m$}{s<m}}
+
+\begin{lemma}\label{lem:B}
+Let $s<m$.
+\begin{enumerate}[label=\textup{(B\arabic*)}]
+\item\label{B1} $f$ is loxodromic with translation length $m$, and $p\in\axis(f)$. There is a geodesic $L$ through $p$ that is perpendicular to $\axis(f)$ and to $\axis(g)$ (or ends at the fixed point of $g$).
+\item\label{B2} If $w\in\Gamma$ does not commute with $g$, then $\disp wq\ge m$ for every $q\in L$ on the segment from $p$ to its reflection in $\axis(g)$ when $g$ is loxodromic, or on the ray from $p$ toward the fixed point of $g$ at infinity when $g$ is parabolic.
+\item\label{B3} Every $w\ne1$ in $\Gamma$ satisfies $\disp wp\ge s$.
+\item\label{B4} Let $F$ be the square root of $f$ that translates by $m/2$ along $\axis(f)$ and rotates by half the angle of $f$. Then $\disp{g^k}{Fp}=\disp{g^k}{F^{-1}p}\ge m$ for all $k\neq0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\ref{B1} If $f$ were parabolic, or loxodromic with $p\notin\axis(f)$, then moving $p$ slightly towards the fixed point or the axis would make $\disp f{}$ smaller than $m$ and keep $\disp g{}$ below $m$, against \eqref{eq:star}. So $p\in\axis(f)$ and $\disp fp=m$ is the translation length.
+On $\axis(f)$ the function $\disp f{}$ is constantly $m$, so $\disp g{}\ge s$ there by the second part of \eqref{eq:star}, with equality at $p$. By \eqref{eq:disp}, $p$ is a point of $\axis(f)$ nearest to $\axis(g)$ (or to the fixed point of $g$, measured by horoballs). If $p\notin\axis(g)$, the perpendicular from $p$ to $\axis(g)$ is therefore perpendicular to $\axis(f)$. If $p\in\axis(g)$, the two axes cross at $p$ and $L$ is their common perpendicular.
+
+\ref{B2} If $g$ is loxodromic, then $\disp gq\le s<m$ on the stated segment, since $p$ is nearest to $\axis(g)$. If $g$ is parabolic, the upper-half-space formula in the proof of \ref{A3} gives $\disp gq<s<m$ for $q\ne p$ on the ray toward its fixed point, and $\disp gp=s<m$. In either case \eqref{eq:star} gives $\disp wq\ge m$ throughout the stated set.
+
+\ref{B3} If $w$ does not commute with $g$, use \ref{B2} at $q=p$. Otherwise $w$ does not commute with $f$ by \ref{F1}, and $\disp wp<s$ would give $\max(\disp wp,\disp fp)=m$ with minimum less than $s$, against \eqref{eq:star}.
+
+\ref{B4} The half-turn about $L$ fixes $p$ and conjugates $f$, $F$, $g$ to their inverses. So $\disp{g^k}{Fp}=\disp{g^{-k}}{F^{-1}p}=\disp{g^k}{F^{-1}p}$. Moreover $\disp{fg^kf^{-1}}{Fp}=\disp{g^k}{f^{-1}Fp}=\disp{g^k}{F^{-1}p}$. If $g^k$ commuted with $fg^kf^{-1}$, then $f$ would preserve $\Fix(g)$, and $f$ and $g$ would commute by \ref{F2}. So these two elements do not commute, they move $Fp$ by the same distance, and this distance is at least $m$ by \eqref{eq:star}.
+\end{proof}
+
+\section{Coordinates}\label{sec:coord}
+
+We use the upper half-space model and lift isometries to $\SL_2(\CC)$. For $A=\bigl(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\bigr)\in\SL_2(\CC)$ and $\mu>0$ let
+\begin{equation}\label{eq:N}
+  N^\mu(A)=\lvert a\rvert^2+\lvert d\rvert^2+\mu^{-1}\lvert b\rvert^2+\mu\lvert c\rvert^2=2\cosh\disp A{q_\mu},\qquad q_\mu=(0,\sqrt\mu),
+\end{equation}
+where $(0,\sqrt\mu)$ is the point at height $\sqrt\mu$ on the vertical axis. We write $N=N^1$.
+
+Let $(f,g,p)$ be a minimal triple with $m\le c$, where $c=0.775$, and let $c_0=0.104$. By \eqref{eq:mey}, $m\ge c_0$.
+We move $L$ to the vertical axis and $p$ to height $1$, with $\axis(f)$ at height $e^{r_f}\ge1$ and $\axis(g)$ at height $e^{-r_g}\le1$; in case B, $r_f=0$.
+For a loxodromic element $h$ let $l_h\ge0$ and $\theta_h\in[-\pi,\pi]$ be translation length and rotation angle.
+With $u=\frac12(l_f+i\theta_f)$, $v=\frac12(l_g+i\theta_g)$ and a rotation about the vertical axis we obtain
+\begin{equation}\label{eq:fg}
+  f=\begin{pmatrix}\cosh u&e^{r_f}\sinh u\\ e^{-r_f}\sinh u&\cosh u\end{pmatrix},\qquad
+  g=\begin{pmatrix}\cosh v&e^{-(r_g+i\varphi)}\sinh v\\ e^{r_g+i\varphi}\sinh v&\cosh v\end{pmatrix}.
+\end{equation}
+These lifts have $\Re\tr\ge0$. In general, for loxodromic and parabolic elements, both matrices have equal diagonal entries $a$ and $b$ with $\Re a,\Re b\ge0$, and
+\begin{equation}\label{eq:side}
+  \lvert f_{12}\rvert\ge\lvert f_{21}\rvert,\qquad \lvert g_{21}\rvert\ge\lvert g_{12}\rvert .
+\end{equation}
+
+The following changes map minimal triples to minimal triples, possibly for the mirror image of $\Gamma$, and do not change $m$: complex conjugation, replacing $g$ by $g^{-1}$, and, in case A, exchanging $f$ and $g$ (turning $L$ upside down).
+With the first two we arrange $\theta_f\ge0$ and $\varphi\in[-\frac\pi2,\frac\pi2]$.
+Let $\theta_0=0.8$. An element with rotation angle at least $\theta_0$ in absolute value is described by the \emph{angle chart}, as in \eqref{eq:fg}. An element with angle at most $\theta_0$, or a parabolic one, is described by the \emph{trace chart}
+\begin{equation}\label{eq:trace}
+  f=\begin{pmatrix}a&e^{x_6}\\ e^{-x_6}(a^2-1)&a\end{pmatrix},\qquad
+  g=\begin{pmatrix}b&e^{-(x_4+ix_5)}(b^2-1)\\ e^{x_4+ix_5}&b\end{pmatrix},
+\end{equation}
+with $f_{12}>0$ after a rotation about the vertical axis and $x_5=\arg g_{21}\in[-\frac\pi2,\frac\pi2]$ after replacing $g$ by $g^{-1}$ if necessary. This chart stays bounded when an element becomes parabolic.
+In case B we use $F$ from \ref{B4} in place of $f$; it is $\bigl(\begin{smallmatrix}\cosh\frac u2&\sinh\frac u2\\ \sinh\frac u2&\cosh\frac u2\end{smallmatrix}\bigr)$.
+The coordinates $x_0,\dots,x_6$ are given in Table~\ref{tab:coord}, and the eight regions in Table~\ref{tab:regions}.
+
+\begin{table}[ht]
+\caption{Coordinates. In case B only the angle chart is used for $f$.}\label{tab:coord}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & angle chart & trace chart\\
+\midrule
+$f$, case A & $x_0+ix_1=u$, $x_6=r_f$ & $x_0+ix_1=a$, $x_6=\log\lvert f_{12}\rvert$\\
+$f$, case B & $x_0+ix_1=u/2=\frac14(m+i\theta_f)$, $x_6=0$ & \\
+$g$ & $x_2+ix_3=v$, $x_4+ix_5=r_g+i\varphi$ & $x_2+ix_3=b$, $x_4+ix_5=\log g_{21}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\caption{The eight regions, and the size of the certificate of Proposition~\ref{prop:C} for each of them.}\label{tab:regions}
+\begin{tabular}{@{}lllrr@{}}
+\toprule
+Region & case & condition & tasks & boxes\\
+\midrule
+A1 & A & $\theta_0\le\theta_f\le\theta_g$ & 35,228 & 125,787,322\\
+A2 & A & $\theta_0\le\theta_f\le-\theta_g$ & 34,720 & 101,369,394\\
+A3 & A & $\theta_f\le\theta_0\le\theta_g$ & 31,300 & 94,954,786\\
+A4 & A & $\theta_f\le\theta_0\le-\theta_g$ & 31,044 & 95,095,648\\
+A5 & A & $\theta_f,\lvert\theta_g\rvert\le\theta_0$, $\Re a\ge\Re b$ & 42,604 & 66,199,290\\
+B1 & B & $\theta_0\le\theta_g$ & 27,400 & 6,834,520\\
+B2 & B & $\theta_0\le-\theta_g$ & 27,294 & 4,942,928\\
+B3 & B & $\lvert\theta_g\rvert\le\theta_0$ & 24,922 & 6,747,298\\
+\midrule
+total & & & 254,512 & 501,931,186\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:domain}
+After the changes above, every minimal triple with $c_0\le m\le c$ belongs to one of the regions of Table~\ref{tab:regions}, and its coordinates satisfy the following bounds.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Angle chart: $0\le l_h\le c$ and $\sinh r_h\le\sinh\frac c2/\sin\frac{\theta_0}2$ for $h=f,g$.
+\item Trace chart: $\cos\frac{\theta_0}2\le\Re a\le\cosh\frac c2$ and $\lvert\Im a\rvert\le\sinh\frac c2\sin\frac{\theta_0}2$, and the same for $b$; moreover $\lvert f_{12}\rvert,\lvert g_{21}\rvert\le e^{c/2}$.
+\item Trace chart, case A: $\lvert f_{12}\rvert,\lvert g_{21}\rvert\ge\sinh\frac{c_0}2$.
+\item Trace chart, case B: $\lvert g_{21}\rvert\ge0.03$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In case A, the number of the two angles that are at least $\theta_0$ in absolute value is two, one or zero. If it is two, exchange $f$ and $g$ if necessary so that $\lvert\theta_f\rvert\le\lvert\theta_g\rvert$; if it is one, so that $\lvert\theta_f\rvert\le\theta_0$; if it is zero, so that $\Re a\ge\Re b$. Complex conjugation then gives $\theta_f\ge0$, and it does not change these conditions. Case B is clear.
+
+(i) and the bounds for $a$ and $b$ in (ii) follow from \eqref{eq:disp} and $a=\cosh\frac{l_f}2\cos\frac{\theta_f}2+i\sinh\frac{l_f}2\sin\frac{\theta_f}2$. A matrix entry is at most the operator norm, which is $e^{\disp hp/2}$; this is the rest of (ii).
+For (iii), $\lvert f_{12}f_{21}\rvert=\lvert\sinh u\rvert^2$ and $\lvert\cosh u\rvert^2-\lvert\sinh u\rvert^2=\cos\theta_f$ give
+\[
+ (\lvert f_{12}\rvert+\lvert f_{21}\rvert)^2=2\cosh m-2\cos\theta_f\ge4\sinh^2\tfrac m2 ,
+\]
+and $\lvert f_{12}\rvert\ge\lvert f_{21}\rvert$. The same holds for $g$, because $s=m$.
+
+(iv) Suppose $\lvert g_{12}\rvert\le\lvert g_{21}\rvert<0.03$. Then $\lvert b^2-1\rvert=\lvert g_{12}g_{21}\rvert<9\cdot10^{-4}$. Write $F^{-1}gF=b+X$. Then $\tr X=0$, and since $F$ has operator norm $e^{m/4}$, the Frobenius norm of $X$ satisfies $\lVert X\rVert^2\le e^m(\lvert g_{12}\rvert^2+\lvert g_{21}\rvert^2)<18\cdot10^{-4}e^m$. Hence
+\[
+  2\cosh\disp g{Fp}=2\lvert b\rvert^2+\lVert X\rVert^2<2+18\cdot10^{-4}(1+e^{0.775})<2.0058<2.0108<2\cosh0.104 ,
+\]
+which contradicts \ref{B4}, as $m\ge c_0$.
+\end{proof}
+
+So the parameters of all minimal triples with $c_0\le m\le c$ lie in eight explicit boxes of dimension seven (six in case B), one for each region.
+
+\section{The computation}\label{sec:comp}
+
+\subsection{Statement}
+Let
+\begin{equation}\label{eq:R}
+  R_1=f^{-2}g^2f^{-2}g^{-1}f^{-1}g^{-1},\qquad R_2=f^{-2}g^2f^{-1}gf^{-1}g^2 .
+\end{equation}
+With $a=f^{-1}$ and $b=g$ these are the relators $aabbaaBaB$ and $aabbAbAbb$ of SnapPy's presentation of $\pi_1(\MW)$, where capital letters denote inverses. This fact is not used in the proof.
+
+\begin{proposition}\label{prop:C}
+Let $(f,g,p)$ be a minimal triple with $0.104\le m\le0.775$, normalized as in Section~\ref{sec:coord}. Then it belongs to region A1, and $x=(x_0,\dots,x_6)$ lies in the union $\cS$ of eight explicit boxes. The coordinates of all points of $\cS$ differ by less than $10^{-5}$ from
+\begin{equation}\label{eq:centre}
+ (0.292297,\ 1.247686,\ 0.292306,\ 1.247689,\ 0.262650,\ 1.331349,\ 0.262661).
+\end{equation}
+Moreover $N(R_1)<N(f)$ and $N(R_2)<N(f)$ at all points of $\cS$.
+\end{proposition}
+
+The rest of this section describes how Proposition~\ref{prop:C} is proved.
+
+\subsection{Inequalities}\label{ss:ineq}
+The verifier uses the functions in Table~\ref{tab:rows}. We call them \emph{rows}. Each of them is non-negative at every minimal triple in the region under consideration, under the stated condition. In the table, $N_{\mathrm{ref}}$ is $N(f)$ in case A and $N(F^2)$ in case B, so $N_{\mathrm{ref}}=2\cosh m$.
+
+\begin{table}[ht]
+\caption{Functions that are non-negative at minimal triples.}\label{tab:rows}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}l@{}}
+\toprule
+function & condition & reason\\
+\midrule
+$2\cosh c-N_{\mathrm{ref}}$, $N_{\mathrm{ref}}-2\cosh c_0$, $N_{\mathrm{ref}}-N(g)$ & none & $c_0\le m\le c$, $s\le m$\\
+$N(g)-N_{\mathrm{ref}}$ & case A & $s=m$\\
+$\lvert f_{12}\rvert^2-\lvert f_{21}\rvert^2$, $\lvert g_{21}\rvert^2-\lvert g_{12}\rvert^2$ & trace chart & \eqref{eq:side}\\
+$\pm x_3-x_1$, $x_0-x_2$ & regions A1, A2 and A5 & Table~\ref{tab:regions}\\
+$N(w)-N_{\mathrm{ref}}$ & case A, $w\ne1$ & \ref{A1}\\
+$N^\mu(w)-N_{\mathrm{ref}}$ & case A, $w$ does not commute with $f$, $1\le\mu\le\lvert f_{12}/f_{21}\rvert^2$ & \ref{A3}\\
+$N^\mu(w)-N_{\mathrm{ref}}$ & $w$ does not commute with $g$, $\lvert g_{12}/g_{21}\rvert^2\le\mu\le1$ & \ref{A3}, \ref{B2}\\
+$N(F^{\mp1}g^kF^{\pm1})-N_{\mathrm{ref}}$ & case B, $k\ne0$ & \ref{B4}\\
+$N(g^k)-N(g)$ & case B, $k\neq0$ & \ref{B3}\\
+$\pm\Re$, $\pm\Im$ of the entries of $w-\epsilon$ & case A, $N(w)<N_{\mathrm{ref}}$ on the box & \ref{A1}: $w=\epsilon=\pm1$\\
+$\pm\Re$, $\pm\Im$ of the entries of $[w,g]-1$ & case B, $N(w)<N_{\mathrm{ref}}$ on the box & \ref{B2}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the conditions on $\mu$ note that the mirror image of $p$ in $\axis(f)$ has height $e^{2r_f}$, that $\lvert f_{12}/f_{21}\rvert=e^{2r_f}$, and that the point $q_\mu$ has height $\sqrt\mu$; similarly for $g$.
+In the second to last line, $w=1$ in $\Gamma$ by \ref{A1}, so the matrix is $\epsilon=\pm1$, and the verifier checks that the other sign does not occur on the box. In the last line $w$ commutes with $g$ by \ref{B2}, so the matrix $[w,g]$ is $\pm1$; the sign $-1$ would give $wgw^{-1}=-g$ and $\tr g=0$, so that $g$ would have order two.
+In case B only words in $f=F^2$ and $g$ are elements of $\Gamma$, and the verifier checks this for each word.
+
+The conditions $w\ne1$ and ``$w$ does not commute with $x$'' are certified in one of two ways. Either suitable matrix entries are bounded away from the excluded values on the whole box, or the following rule applies to $w$, respectively to $wxw^{-1}x^{-1}$. In both cases $w$ may be replaced by its root: as $\Gamma$ is torsion-free, $r^j=1$ with $j\ne0$ only if $r=1$, and by \ref{F1} an element commutes with $r^j\ne1$ if and only if it commutes with $r$.
+
+\begin{lemma}\label{lem:never}
+Let $f,g\in\Gamma\in\cK$ not commute, and let $w$ be a cyclically reduced word in $f$ and $g$ of one of the following forms, with non-zero exponents and $\{x,y\}=\{f,g\}$: $x^i$; $x^iy^j$; $x^iy^jx^{-i}y^{\pm j}$; $x^iy^jx^{\pm i}y^{-j}$; $x^iy^jx^iy^j$. Then $w\ne1$ in $\Gamma$.
+\end{lemma}
+
+\begin{proof}
+The first form is clear. If $x^iy^j=1$, then $x^i$ commutes with $x$ and $y$, so $x$ and $y$ commute by \ref{F1}. If $x^iy^jx^{-i}=y^{\mp j}$, then $x^i$ preserves $\Fix(y)$, so $x^i$ commutes with $y$ by \ref{F2}, and $x$ commutes with $y$ by \ref{F1}. The fourth form is a cyclic permutation of the third with $x$ and $y$ exchanged. In the last case $(x^iy^j)^2=1$, so $x^iy^j=1$.
+\end{proof}
+
+\subsection{Certificates}
+Write a box as $x_j=\bar x_j+h_j\xi_j$ with $\xi\in[-1,1]^7$. The certificate is a binary tree of boxes. It starts from the eight boxes of Lemma~\ref{lem:domain}, and at each box one of the following is recorded.
+\begin{itemize}
+\item \emph{Exclusion.} Rows $\varrho_i$ and multipliers $\lambda_i>0$ with $\sup_\xi\sum_i\lambda_i\varrho_i<0$. Then the box contains no minimal triple.
+\item \emph{Contraction.} For a coordinate $j$ and a sign $\epsilon$, rows and multipliers with $\sup_\xi\bigl(\epsilon\xi_j+\sum_i\lambda_i\varrho_i\bigr)\le\beta$. Then $\epsilon\xi_j\le\beta$ at every minimal triple in the box, and the box is replaced by a smaller one.
+\item \emph{Bisection} in one coordinate.
+\item \emph{Survival.} The box is kept and reported.
+\end{itemize}
+The upper parts of the trees, down to a fixed depth, are archived. Their open leaves are the $254{,}512$ \emph{tasks} of Table~\ref{tab:regions}, and the subtree of each task is verified separately.
+
+\subsection{Enclosures}
+The verifier encloses each row on a box by a quadratic polynomial in $\xi$ with interval coefficients and a remainder bound, so that the suprema above are bounded by sums of absolute values of coefficients.
+Let $\bar x_6$ be the centre of the $x_6$-interval, and let $D=\diag(e^{(x_6-\bar x_6)/2},e^{-(x_6-\bar x_6)/2})$. In all charts each letter has the form $DWD^{-1}$, where $W$ is holomorphic in the three complex variables $x_0+ix_1$, $x_2+ix_3$ and $(x_4+x_6)+ix_5$. So every word has this form, and $W$ is computed as a Taylor polynomial $W_0+W_1+W_2$ of degree two plus a remainder $E$. For the letters $E$ is bounded by the third derivatives (Lagrange), and for products by the following splitting.
+
+\begin{lemma}\label{lem:split}
+For a complex $2\times2$ matrix $M=\bigl(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\bigr)$ let $\widehat M=\bigl(\begin{smallmatrix}\bar d&-\bar c\\-\bar b&\bar a\end{smallmatrix}\bigr)$, $R(M)=\frac12(M+\widehat M)$ and $T(M)=\frac12(M-\widehat M)$, and let $\nu$ be the operator norm. Then
+\[
+ \nu(R(M))=\tfrac12\lvert(a+\bar d,\,b-\bar c)\rvert,\qquad \nu(T(M))=\tfrac12\lvert(a-\bar d,\,b+\bar c)\rvert ,
+\]
+\begin{align*}
+ \nu(R(MM'))&\le\nu(R(M))\,\nu(R(M'))+\nu(T(M))\,\nu(T(M')),\\
+ \nu(T(MM'))&\le\nu(T(M))\,\nu(R(M'))+\nu(R(M))\,\nu(T(M')).
+\end{align*}
+If $\det M=1$ and $t>0$, then
+\begin{equation}\label{eq:tau}
+  \lvert a\rvert^2+\lvert d\rvert^2+t^2\lvert b\rvert^2+t^{-2}\lvert c\rvert^2=2+\lvert\tau\rvert^2,\qquad \tau=(a-\bar d,\ tb+t^{-1}\bar c).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The matrices $\bigl(\begin{smallmatrix}\alpha&\beta\\-\bar\beta&\bar\alpha\end{smallmatrix}\bigr)$ form the algebra $\mathbf H=\RR_{\ge0}\cdot\SU(2)$ of quaternions, on which $\nu=(\lvert\alpha\rvert^2+\lvert\beta\rvert^2)^{1/2}$ is multiplicative. One checks that $R(M)\in\mathbf H$ and $T(M)\in i\mathbf H$. As $\mathbf H\cdot\mathbf H$ and $i\mathbf H\cdot i\mathbf H$ lie in $\mathbf H$, and the mixed products lie in $i\mathbf H$, the product formulas follow. Finally $\lvert\tau\rvert^2=\lvert a\rvert^2+\lvert d\rvert^2+t^2\lvert b\rvert^2+t^{-2}\lvert c\rvert^2-2\Re(ad-bc)$.
+\end{proof}
+
+With $t=e^{x_6-\bar x_6}\mu^{-1/2}$, the left side of \eqref{eq:tau} is $N^\mu(DWD^{-1})$. Splitting $\tau=\tau_0+\tau_1+\tau_2+\eta$ by degree in $\xi$, the part of $N^\mu$ that is not captured by the quadratic Taylor polynomial is at most
+\[
+  2\lvert\tau_1\rvert\lvert\tau_2\rvert+\lvert\tau_2\rvert^2+2(\lvert\tau_0\rvert+\lvert\tau_1\rvert+\lvert\tau_2\rvert)\lvert\eta\rvert+\lvert\eta\rvert^2 .
+\]
+This is small when the displacement is small, because $\lvert\tau_0\rvert=2\sinh(d/2)$ for a word with displacement $d$ at the centre. The same is true for the bounds in Lemma~\ref{lem:split}, where short elements have a small $T$-part. This makes the estimates effective for small $m$, where the elements $f$ and $g$ are close to rotations about $p$ and long words have to be used.
+
+\subsection{Programs and result}
+Certificates are produced by a branch-and-bound search that solves linear programs over many words of the group; nothing in the proof depends on how this program works.
+Each certificate is checked by a separate C++ program, which shares no code with the search. It uses interval arithmetic in IEEE double precision: after every operation rounded to nearest, the result is moved outwards by the relative amount $2^{-52}$ and the absolute amount $10^{-300}$. The functions $\exp$, $\cosh$, $\sinh$, $\cos$ and $\sin$ are computed from their Taylor series with bounds for the tails.
+The verifier checks that the eight starting boxes contain the sets described in Lemma~\ref{lem:domain}, that the open leaves of the upper trees are exactly the tasks, that every tree is complete, and that every row satisfies its condition from Section~\ref{ss:ineq}.
+
+It accepted all $254{,}512$ tasks, with $501{,}931{,}186$ boxes in total. The only surviving boxes are eight boxes from one task in region A1. An independent interval exclusion covers all eight regions, starting from the analytic coordinate envelope derived for $0.104\le m\le0.775$ and using the closed displacement cutoff $0.7745$. It reconstructs every split and discarded face, checks the word and shift conditions, and matches all eight reconstructed seed lists endpoint for endpoint with the original frontiers. It has no gaps and leaves exactly the eight archived A1 boxes. Its controls retain a neighbourhood of the Weeks parameters, reject a known A1 box with displacement above $0.775$ when the upper-displacement condition is enabled, and pass an independent sample of $201$ points per function. This proves the first part of Proposition~\ref{prop:C}. The last statement of the proposition is checked on each of the eight boxes in ball arithmetic with Arb \cite{Arb}.
+
+\begin{remark}
+The verifier was tested as follows. Its enclosures of $N^\mu(w)$ were compared with values computed by Arb at $200$ bits for $60{,}000$ random boxes, words and points, without a violation. From $130$ closed census manifolds we computed numerically $135$ triples that satisfy the conclusions of Lemmas~\ref{lem:A} and~\ref{lem:B}; at these $135$ parameter vectors, all $1{,}768{,}341$ rows that the verifier accepted were non-negative up to rounding of the input, and a separate control checked $192{,}375$ accepted rows of type E without a violation. Four deliberately wrong versions of the search, with a false condition $w\neq1$, a base point outside the permitted range, a false linear program bound and a remainder that is too small, produce certificates that it rejects. When the cutoff is lowered from $0.775$ to $0.7744$, the task with the eight surviving boxes is excluded completely.
+\end{remark}
+
+\section{The end of the proof}\label{sec:end}
+
+For a triple in region A1, $u=x_0+ix_1$, $v=x_2+ix_3$, and we put $\sigma=r_f+r_g+i\varphi=(x_4+x_6)+ix_5$, the complex distance between the axes. The pair $(f,g)$ in \eqref{eq:fg} is determined up to conjugation by $(u,v,\sigma)$. Let $\widehat\cS\subset\CC^3$ be the smallest box, in the real and imaginary parts of $u$, $v$ and $x_4+ix_5$ and in $x_6$, that contains $\cS$, projected to the coordinates $(u,v,\sigma)$. It is convex.
+
+\begin{lemma}\label{lem:one}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $(f,g,p)$ is a minimal triple with parameters in $\cS$, then $R_1=R_2=1$ in $\Gamma$.
+\item There is at most one point $(u,v,\sigma)\in\widehat\cS$ at which $R_1=\pm1$ and $R_2=\pm1$ in $\SL_2(\CC)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) We are in case A, and $N(R_i)<N(f)$ means $\disp{R_i}p<m$. So $R_i=1$ by \ref{A1}.
+
+(ii) In ball arithmetic, the real part of the upper left entry of $R_i$ has absolute value greater than $\frac12$ on $\widehat\cS$. So its sign is constant there, and the signs $\pm1$ are the same for all solutions. Conjugating by a diagonal matrix, we may use the letters \eqref{eq:fg} with $r_f$ replaced by $0$ and $r_g+i\varphi$ by $\sigma$; then all entries are holomorphic functions of $(u,v,\sigma)$. For a suitable choice of three of the entries of $R_1$ and $R_2$, let $J$ be the Jacobian matrix with respect to $(u,v,\sigma)$. For a fixed numerical matrix $P$, ball arithmetic gives $\lVert PJ-1\rVert_\infty\le0.0203$ on $\widehat\cS$. By the mean value theorem on the convex set $\widehat\cS$, the map given by the three entries is injective there.
+\end{proof}
+
+\begin{proof}[Proof of the first statement of Theorem~\ref{thm:main}]
+Let $m_0=\inf_{\Gamma\in\cK}\mu(\Gamma)$. By \eqref{eq:mey} and $\mu(\MW)<0.775$ \cite[Corollary~1.3]{GHHT} (see also Lemma~\ref{lem:weeks} below),
+\[
+  0.104\le m_0\le\mu(\MW)<0.775 .
+\]
+By Lemma~\ref{lem:exist} there is a minimal triple $X=(f,g,p)$ for $\cF=\cK$, with $m=m_0$, and a minimal triple $Y=(f',g',p')$ for $\cF=\{\pi_1(\MW)\}$, with $m=\mu(\MW)$.
+We normalize both as in Section~\ref{sec:coord}. By Proposition~\ref{prop:C} the parameters of both lie in $\cS$, and by Lemma~\ref{lem:one} both have the same $(u,v,\sigma)$.
+Both are in case A, so $p$ is a point of the segment of $L$ between the axes at which $\disp fp=\disp gp$. When a point moves on this segment towards $\axis(f)$, $\disp f{}$ decreases strictly and $\disp g{}$ increases strictly, by \eqref{eq:disp}. So $(u,v,\sigma)$ determines $p$, and hence also $\disp fp$. Therefore $m_0=\mu(\MW)$.
+\end{proof}
+
+We now compute the value. Let $t=0.6623\ldots+0.5622\ldots i$ be the root of $t^3-t+1=0$ with positive imaginary part.
+
+\begin{lemma}\label{lem:exact}
+The solution in Lemma~\ref{lem:one}\textup{(ii)} exists, and it is
+\begin{equation}\label{eq:sol}
+  u=v=\arcosh\frac t2,\qquad \sigma=\arcosh\frac t{2-t},
+\end{equation}
+that is, $\tr f=\tr g=t$ and $\tr fg=-t$.
+\end{lemma}
+
+\begin{proof}
+From \eqref{eq:fg}, $\tr fg=2\cosh u\cosh v+2\sinh u\sinh v\cosh\sigma$. For $u=v$ and $2\cosh u=t$ this equals $-t$ if and only if $\cosh\sigma=-(t^2+2t)/(t^2-4)=t/(2-t)$.
+For $f,g\in\SL_2(\CC)$ with traces $x=\tr f$, $y=\tr g$ and $z=\tr fg$ we have
+\[
+ f^2=xf-1,\qquad g^2=yg-1,\qquad gf=(z-xy)+yf+xg-fg .
+\]
+So every word in $f^{\pm1}$ and $g^{\pm1}$ is a combination of $1,f,g,fg$ whose coefficients are polynomials in $x,y,z$ with integer coefficients. For $(x,y,z)=(t,t,-t)$, exact arithmetic in $\QQ(t)$ gives $R_1=R_2=-1$.
+Finally, ball arithmetic shows that the point \eqref{eq:sol}, with the branches that have positive real and imaginary part, lies in $\widehat\cS$.
+\end{proof}
+
+\begin{proof}[Proof of the remaining statements of Theorem~\ref{thm:main}]
+By the first part of the proof, $\mu_3=\disp fp$ for the triple with \eqref{eq:sol} and $\disp fp=\disp gp$. As $u=v$, \eqref{eq:disp} gives $r_f=r_g=\frac12\Re\sigma$, and \eqref{eq:N} gives
+\[
+ 2\cosh\mu_3=2\lvert\cosh u\rvert^2+2\lvert\sinh u\rvert^2\cosh(\Re\sigma)=\tfrac12\lvert t\rvert^2+\tfrac12\lvert t^2-4\rvert\cosh(\Re\sigma).
+\]
+From $2\cosh(\Re\sigma)=\lvert\cosh\sigma+1\rvert+\lvert\cosh\sigma-1\rvert$ and $\cosh\sigma=t/(2-t)$ we get $\cosh(\Re\sigma)=(1+\lvert t-1\rvert)/\lvert2-t\rvert$. So
+\[
+  \cosh\mu_3=\tfrac14\bigl(\lvert t\rvert^2+\lvert t+2\rvert\,(1+\lvert t-1\rvert)\bigr).
+\]
+The roots of $P(X)=X^3-X+1$ are $t$, $\bar t$ and $-\rho$. The values $P(0)=1$, $P(1)=1$ and $P(-2)=-5$ give $\lvert t\rvert^2=1/\rho$, $\lvert t-1\rvert^2=1/(1+\rho)=\rho^{-3}$ and $\lvert t+2\rvert^2=5/(2-\rho)$. This is \eqref{eq:closed}, and its numerical value is the one stated. It was also computed directly from the parameters \eqref{eq:sol} in ball arithmetic.
+
+It remains to note that $\mu_3\ge m_0=\mu(\MW)$ and $\mu_3\le\mu(\MW)$, as $\MW$ is orientable and has finite volume.
+\end{proof}
+
+\section{Uniqueness}\label{sec:unique}
+
+\begin{lemma}\label{lem:weeks}
+The group $\pi_1(\MW)\subset\PSL_2(\CC)$, or its mirror image, is generated by a pair $f,g$ with the parameters \eqref{eq:sol}. In particular $\mu(\MW)<0.775$.
+\end{lemma}
+
+\begin{proof}
+We start from the ideal triangulation of \code{m003} with two tetrahedra and the equations for the Dehn filling $(-3,1)$, as given by SnapPy \cite{SnapPy}. A Krawczyk test in ball arithmetic gives an enclosure of a solution of the gluing and filling equations with positively oriented tetrahedra, and hence enclosures of three face pairings $h_1,h_2,h_3$ that generate the holonomy group $\GW$ of $\MW$.
+Take $f=h_1$ and $g=h_3h_2^{-1}$, up to replacing them by inverses and the group by its mirror image. Then the parameters $(u,v,\sigma)$ of $(f,g)$ lie in $\widehat\cS$.
+
+Let $h\in\GW$. If ball arithmetic shows that $\lvert\tr^2h-4\rvert+\lvert\tr[h,k]-2\rvert<1$ for each $k$ in a generating set of $\GW$, then $h$ commutes with each such $k$ by \eqref{eq:jorg} and \ref{F3}, so it is central and $h=1$. In this way we verify that $R_1=R_2=1$, and that
+\[
+  h_1=f,\qquad h_2=g^{-1}f^2,\qquad h_3=g^{-2}f^2
+\]
+up to the same replacements. By Lemmas~\ref{lem:one}(ii) and~\ref{lem:exact} the parameters of $(f,g)$ are \eqref{eq:sol}, and $f$ and $g$ generate $\GW$. They do not commute, and at the point $p$ with $r_f=r_g$ both have displacement $0.77442\ldots$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unique}]
+Let $M=\HH^3/\Gamma$ be orientable, of finite volume, with $\mu(M)<0.775$. By Lemma~\ref{lem:exist} there is a minimal triple $(f,g,p)$ for $\cF=\{\Gamma\}$. Its value $m=\mu(M)$ is at least $0.104$, so by Proposition~\ref{prop:C} and Lemmas~\ref{lem:one} and~\ref{lem:exact} the pair $(f,g)$ has the parameters \eqref{eq:sol} after the normalization of Section~\ref{sec:coord}.
+By Lemma~\ref{lem:weeks}, $\langle f,g\rangle$ is conjugate to $\pi_1(\MW)$ or to its mirror image. So $M$ is covered by $\MW$, up to orientation. In particular $M$ is closed, and $\vol(M)=\vol(\MW)/d$, where $d$ is the degree of the covering. As $\MW$ has the least volume among closed orientable hyperbolic $3$-manifolds \cite{GMM09,Mil09}, $d=1$.
+\end{proof}
+
+\section{Programs and data}\label{sec:repro}
+
+The programs and data are archived at \url{https://doi.org/10.5281/zenodo.25825506}. The file \code{README.md} lists the commands. The computational steps of the proof are the following.
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{Upper trees.} \code{check_top.sh} verifies the eight upper trees and compares their open leaves with the task files. This takes a few seconds.
+\item \emph{Tasks.} \code{run.sh} runs the search program \code{csearch.cpp} and passes its output to the verifier \code{verify2.cpp}, which writes one line for each accepted task. The tasks are divided into classes that can be run independently and resumed. In total this takes about $15$ to $20$ CPU hours on a current processor. In five tasks the search program kept boxes after it had tried only words of length at most $8$. These tasks were repeated with the variant \code{csearch_redo.cpp}, which tries longer words first (script \code{redo.sh}), and were checked by the same verifier. In four of them no box survives; the fifth contains the eight boxes of Proposition~\ref{prop:C}.
+\item \emph{Completeness and end of the proof.} \code{finish.sh} checks that every task was accepted, and then performs the computations for the last statement of Proposition~\ref{prop:C} and for Lemma~\ref{lem:one}. By default it reads the archived output of the verifier. This takes a few seconds.
+\item \emph{Exact solution, value, and Weeks group.} \code{exact_weeks.py} performs the computations for Lemma~\ref{lem:exact} and the value in Theorem~\ref{thm:main}, and \code{weeks_group.py} those for Lemma~\ref{lem:weeks}. The script \code{gieseking.py} checks Remark~\ref{rem:orient} in exact arithmetic.
+\item \emph{Tests.} \code{controls/controls.sh} repeats the tests of the verifier described in Section~\ref{sec:comp}, including those that must fail.
+\end{enumerate}
+
+The certificates of the tasks were checked while they were produced, and they are not stored. So a check of Proposition~\ref{prop:C} that does not rely on the archived output of the verifier consists of running step (2) again. The trees found by the search can differ slightly between compilers and processors, which does not matter, because each of them is verified.
+
+The proof relies on the correctness of \code{verify2.cpp}, of the C++ compiler and of IEEE double precision arithmetic, and on Arb \cite{Arb} for steps (3) and (4). SnapPy is used only for Lemma~\ref{lem:weeks}, as the source of the gluing and filling data of $\MW$.
+
+\section*{AI declaration}
+The author chose the problem, set the target statement and the standards of verification, and directed the work, which made substantial use of AI systems for developing the proofs and code, independent review, literature search and drafting. All computational certificates are verified in outward-rounded binary64 interval arithmetic, in ball arithmetic or in exact rational arithmetic, and can be replayed from the archived code (Section~\ref{sec:repro}). The author takes full responsibility for the content of this paper.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

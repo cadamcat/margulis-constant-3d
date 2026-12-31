@@ -1,0 +1,22 @@
+A1: 78 fully verified sealed batches, covering 35228 distinct seeds.
+A1: 35228 previously certified original seeds
+A2: 76 fully verified sealed batches, covering 34720 distinct seeds.
+A2: 34720 previously certified original seeds
+A3: 69 fully verified sealed batches, covering 31300 distinct seeds.
+A3: 31300 previously certified original seeds
+A4: 24 fully verified sealed batches, covering 31044 distinct seeds.
+A4: 31044 previously certified original seeds
+A5: 156 fully verified sealed batches, covering 42604 distinct seeds.
+A5: 42604 previously certified original seeds
+B1: 8 fully verified sealed batches, covering 27400 distinct seeds.
+B1: 27400 previously certified original seeds
+B2: 8 fully verified sealed batches, covering 27294 distinct seeds.
+B2: 27294 previously certified original seeds
+B3: 8 fully verified sealed batches, covering 24922 distinct seeds.
+B3: 24922 previously certified original seeds
+Complete original-ID count: 254512
+Open exact boxes: 0
+A3 primary {"closed_seeds": 30440, "counts": {"certified_subboxes": 94309729, "closed_D0": 16149, "closed_D1": 170195, "closed_D2": 6298857, "closed_D3": 1359090, "closed_D4": 832849, "closed_E": 388592, "closed_J": 1410, "closed_P": 2452, "closed_W": 18281155, "closed_combination": 3584464, "closed_face": 61235362, "condition_failure": 867241, "cut_records": 20299486, "evaluations": 96455197, "face_D0": 574789, "face_D1": 1843950, "face_D2": 8528814, "face_D3": 4259671, "face_D4": 2750172, "face_E": 110899, "face_W": 4246646, "face_combination": 38920421, "face_slabs": 61238494, "fallback_bisect": 2169347, "gap_W": 349, "gap_combination": 82, "gap_face_D0": 91, "gap_face_D4": 2646, "gap_face_W": 8, "gap_face_combination": 387, "gaps": 3563, "hint_bisect": 30897675, "hint_boxes": 61806882, "short_nonidentity": 2068876, "word_definitions": 204767}, "gapped_seeds": 860, "max_relative_depth": 74, "max_relative_midpoint_depth": 39, "not_attempted_or_interrupted": 0, "region": "A3", "remaining_gapped_seeds": 0, "repair_closed_seeds": 860, "seeds": 31300, "summed_task_wall_seconds": 27107.147770194417, "total_closed_seeds": 31300}
+A3 repair {"levels": {"0": {"counts": {"certified_subboxes": 10839, "closed_D0": 5992, "closed_D2": 573, "closed_D3": 1024, "closed_D4": 2552, "closed_E": 3, "closed_W": 411, "closed_combination": 131, "closed_face": 150, "condition_failure": 1, "cut_records": 26, "evaluations": 718, "face_D0": 30, "face_D3": 13, "face_W": 1, "face_combination": 106, "face_slabs": 150, "fallback_bisect": 7103, "gaps": 0, "hint_bisect": 23, "hint_boxes": 585, "short_nonidentity": 58, "word_definitions": 677}, "depth": 12, "direct": 3563, "midpoint_depth": 3, "roots": 3563, "seconds": 0.284695102860547}}, "original_seeds": 860, "region": "A3"}
+A3 terminal-job residual closures, quick/Arb/full 0 414 3
+A3 terminal job elapsed 3796.103652715683 seconds.
